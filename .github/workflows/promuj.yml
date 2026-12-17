@@ -1,0 +1,21 @@
+name: Wydaj córkom
+# Grzegorz 12-17 15:40: a build reaches the daughters only after his test.
+# Copies muza.apk and version.txt from the "test" release to the "stabilny" release.
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  promuj:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Copy test build to stabilny
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          mkdir pliki && cd pliki
+          gh release download test --repo "$REPO" --pattern muza.apk --pattern version.txt
+          echo "Wydaję wersję $(cat version.txt)"
+          gh release upload stabilny muza.apk version.txt --repo "$REPO" --clobber
